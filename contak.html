@@ -23,13 +23,13 @@
       padding: clamp(24px, 6vw, 72px);
     }
 
-    header {
-      min-height: 100vh;
-    }
-
     h1,
     h2 {
       font-family: Georgia, serif;
+    }
+
+    header {
+      min-height: 100vh;
     }
 
     a {
@@ -85,6 +85,21 @@
       outline: 3px solid #e3a82b;
       outline-offset: 3px;
     }
+
+    main {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    #pick {
+      align-self: flex-start;
+      margin-top: auto;
+    }
+
+    #pesan {
+      margin: 20px 0 0;
+    }
   </style>
 </head>
 <body>
@@ -94,29 +109,18 @@
   </header>
 
   <main id="pilih">
+    <p role="status" id="pesan" aria-live="polite"></p>
     <button type="button" id="pick">
       <svg class="contact-icon" viewBox="0 0 24 24" aria-hidden="true">
         <path fill="currentColor" d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8Zm-7 7c0-3.31 3.13-6 7-6s7 2.69 7 6v1H5v-1Z"/>
       </svg>
       <span>click here</span>
     </button>
-    <p role="status" id="pesan" aria-live="polite"></p>
   </main>
 
   <script>
     const button = document.querySelector("#pick");
     const message = document.querySelector("#pesan");
-
-    history.scrollRestoration = "manual";
-    window.addEventListener(
-      "pageshow",
-      () => {
-        setTimeout(() => {
-          document.querySelector("#pilih").scrollIntoView({ block: "end" });
-        }, 60);
-      },
-      { once: true }
-    );
 
     const isSupported =
       isSecureContext &&
