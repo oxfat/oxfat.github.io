@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Pilih satu kontak</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      background: #faf8ef;
+      color: #183e31;
+      font: 18px/1.6 "Segoe UI", sans-serif;
+    }
+
+    header,
+    main {
+      max-width: 48rem;
+      margin: auto;
+      padding: clamp(24px, 6vw, 72px);
+    }
+
+    header {
+      min-height: 100vh;
+    }
+
+    h1,
+    h2 {
+      font-family: Georgia, serif;
+    }
+
+    a {
+      color: #175237;
+    }
+
+    button {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      min-height: 52px;
+      background: linear-gradient(135deg, #1f7a50, #175237);
+      color: white;
+      padding: 14px 24px;
+      border: 2px solid rgba(255, 255, 255, 0.18);
+      border-radius: 999px;
+      font: inherit;
+      font-weight: 700;
+      box-shadow: 0 8px 20px rgba(23, 82, 55, 0.22);
+      cursor: pointer;
+      transition:
+        transform 180ms ease,
+        box-shadow 180ms ease,
+        filter 180ms ease;
+    }
+
+    button:hover:not(:disabled) {
+      transform: translateY(-2px);
+      box-shadow: 0 12px 24px rgba(23, 82, 55, 0.28);
+      filter: brightness(1.06);
+    }
+
+    button:active:not(:disabled) {
+      transform: translateY(0) scale(0.98);
+      box-shadow: 0 5px 12px rgba(23, 82, 55, 0.2);
+    }
+
+    button:disabled {
+      background: #565f58;
+      cursor: not-allowed;
+      box-shadow: none;
+    }
+
+    .contact-icon {
+      width: 22px;
+      height: 22px;
+      flex: 0 0 auto;
+    }
+
+    button:focus-visible,
+    a:focus-visible {
+      outline: 3px solid #e3a82b;
+      outline-offset: 3px;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Demo pemilih kontak</h1>
+    <a href="#pilih">Ke pemilih kontak &darr;</a>
+  </header>
+
+  <main id="pilih">
+    <button type="button" id="pick">
+      <svg class="contact-icon" viewBox="0 0 24 24" aria-hidden="true">
+        <path fill="currentColor" d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8Zm-7 7c0-3.31 3.13-6 7-6s7 2.69 7 6v1H5v-1Z"/>
+      </svg>
+      <span>click here</span>
+    </button>
+    <p role="status" id="pesan" aria-live="polite"></p>
+  </main>
+
+  <script>
+    const button = document.querySelector("#pick");
+    const message = document.querySelector("#pesan");
+
+    history.scrollRestoration = "manual";
+    window.addEventListener(
+      "pageshow",
+      () => {
+        setTimeout(() => {
+          document.querySelector("#pilih").scrollIntoView({ block: "end" });
+        }, 60);
+      },
+      { once: true }
+    );
+
+    const isSupported =
+      isSecureContext &&
+      top === self &&
+      typeof navigator.contacts?.select === "function";
+
+    button.addEventListener("click", async () => {
+      if (!isSupported) {
+        message.textContent =
+          "hahahahah.";
+        return;
+      }
+
+      button.disabled = true;
+
+      try {
+        const contacts = await navigator.contacts.select(["name"], {
+          multiple: false,
+        });
+
+        message.textContent = contacts.length
+          ? "Satu kontak dipilih. Tidak ada data yang disimpan."
+          : "Tidak ada kontak dipilih.";
+      } catch (error) {
+        message.textContent =
+          error.name === "AbortError"
+            ? "Pemilihan dibatalkan."
+            : "Pemilih tidak tersedia atau akses tidak diizinkan.";
+      } finally {
+        button.disabled = false;
+      }
+    });
+  </script>
+</body>
+</html>
